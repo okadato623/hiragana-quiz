@@ -292,7 +292,6 @@
   let current = null;   // 現在の正解文字
   let correctBtn = null;
   let locked = false;   // 回答判定中ロック
-  let hintTimer = null;
   let recentChars = []; // 直近出題(連続回避)
 
   /* ================= 保存 ================= */
@@ -447,7 +446,6 @@
   function nextQuestion(){
     if(idx >= SESSION_LEN){ finishSession(); return; }
     locked = false;
-    clearTimeout(hintTimer);
     elMaru.classList.remove("show");
     elMascot.className = "mascot";
     elMascot.textContent = MASCOTS[idx % MASCOTS.length];
@@ -469,13 +467,6 @@
     });
 
     setTimeout(()=>speak(current), 350);
-    // しばらく正解しないとヒント
-    scheduleHint();
-  }
-
-  function scheduleHint(){
-    clearTimeout(hintTimer);
-    hintTimer = setTimeout(()=>{ if(!locked && correctBtn) correctBtn.classList.add("hint"); }, 7000);
   }
 
   function record(ch, ok){
@@ -489,7 +480,6 @@
     if(ch === current){
       // 正解
       locked = true;
-      clearTimeout(hintTimer);
       record(ch, true);
       Array.from(elChoices.children).forEach(b=>b.classList.add("disabled"));
       btn.classList.remove("hint");
